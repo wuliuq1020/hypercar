@@ -140,6 +140,8 @@ data class HeadUnitProfile(
             mbuxScreenBootstrap = false, id9ScreenBootstrap = false)
         HeadUnitProfiles.WIRELESS_BOX_ID -> copy(id9ScreenBootstrap = true, mbuxScreenBootstrap = false,
             nbtAudioFirst = false, useScreenResourceLifecycle = true, requireAirplayActivation = true)
+        HeadUnitProfiles.LANTONDA_T113_ID -> copy(useScreenResourceLifecycle = true,
+            mbuxScreenBootstrap = false, id9ScreenBootstrap = false, nbtAudioFirst = false)
         // ID6 uses the targeted, one-shot BMW probe instead of the general outbound loop.
         "bmw_id6" -> copy(nbtAudioFirst = true, mbuxScreenBootstrap = false,
             id9ScreenBootstrap = false, useScreenResourceLifecycle = true, allowOutboundIap2 = false)
@@ -583,6 +585,7 @@ object HeadUnitProfiles {
         dropProfilesBeforeIap2 = false,
         allowOutboundIap2 = true,
         requireAirplayActivation = true,
+        useScreenResourceLifecycle = true,
         fallbackAirplayPorts = listOf(7000),
         touchDisplay = "1280x720",
         pairingHint = "先在系统蓝牙中配对车机，再选择对应的目标设备。使用 ColorOS 手机时可选 Car+ 画面源。断开后点「连接」重新获取热点凭据。",
