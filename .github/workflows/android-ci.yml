@@ -30,8 +30,6 @@
 name: Build Release APK
 
 on:
-  push:
-    branches: ['**'] # 任何分支的推送都出包；是否发布 Release 由提交信息里的 [release] 决定
   workflow_dispatch:
     inputs:
       publish:
