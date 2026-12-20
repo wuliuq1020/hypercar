@@ -89,6 +89,7 @@ object MapPreview {
     @Volatile private var mapDisplay = ProjectionDisplay(-1, -1)
     @Volatile private var attachedOutput: ProjectionOutput? = null
     private var retainedForCardRebind: ProjectionDisplay? = null
+    private var retainedMapReconnect = false
     private var displayAlwaysUnlocked = false
     private var displayId: Int
         get() = mapDisplay.id
@@ -341,6 +342,7 @@ object MapPreview {
         }
         mapDisplay = prepared
         retainedForCardRebind = mapDisplay.takeIf { retainedId > 0 && provider == MapProvider.AMAP }
+        retainedMapReconnect = retainedId > 0
         activeProvider = provider.takeIf { displayId > 0 }
         cardTrace.reset(trace)
         trace?.log("prepare_map", "provider=${provider?.id ?: "none"} retainedMapDisplay=$retainedId presentation=$presentation")
@@ -725,6 +727,7 @@ object MapPreview {
         clearMapOutputs()
         clearCardRetry()
         retainedForCardRebind = null
+        retainedMapReconnect = false
         cardTrace.reset(null)
         stopped = true
         fullscreen = false
@@ -850,6 +853,16 @@ object MapPreview {
                 }
                 presentation = nextPresentation
                 checkMap(canStart?.invoke() != false) { CarUiText(R.string.car_map_recovery_cancelled) }
+                if (retainedMapReconnect) {
+                    retainedMapReconnect = false
+                    if (provider == MapProvider.BAIDU) {
+                        val id = displayId
+                        val result = ShizukuTools.exec(
+                            resumeMapCommand(provider, id, nextPresentation, carMode), 3_000,
+                        ) { displayId == id && activeProvider == provider && canStart?.invoke() != false }
+                        HyperCarRepo.log("CARUI-PREVIEW: 百度保留地图重连重拉活动 display=$id ok=${result.ok} err=${result.err}")
+                    }
+                }
                 bindMapOutputs(nextPresentation, w, h)
                 publishOutput(reused = true)
                 if (resumeRetainedCard) {
